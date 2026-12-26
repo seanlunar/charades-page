@@ -1,12 +1,21 @@
 # charades-page
 
-A responsive landing page for the Malawi Charades Android game.
+A responsive landing page and download counter for the Malawi Charades Android
+game. The Cloudflare Worker serves the static files, records APK download
+requests in D1, and exposes aggregate totals to the page.
 
-Open `index.html` in a browser to preview it. The download buttons link to the
-public Android APK files in `downloads/`, and the GitHub link points to the
-game repository. GoatCounter records page views and separate download events,
-then displays each APK's total on the page. Public counters must be enabled in
-GoatCounter; totals may be cached for up to four hours.
+## Set up Cloudflare D1
 
-To publish with GitHub Pages, enable Pages in the repository settings and deploy
-from the `main` branch, using the repository root as the source.
+1. Install dependencies with `npm install`.
+2. Create a D1 database named `charades-downloads` with
+   `npx wrangler d1 create charades-downloads`.
+3. Copy its ID into `wrangler.jsonc`, replacing the all-zero placeholder ID.
+4. Apply the schema with
+   `npx wrangler d1 migrations apply charades-downloads --remote`.
+5. Push to the connected Git branch to deploy the Worker.
+
+The download routes `/download/standard` and `/download/older-phones` increment
+separate aggregate totals before redirecting to the public APK files. No visitor
+or device information is stored.
+
+Run `npm test` to verify the Worker routes locally.

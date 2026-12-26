@@ -1057,10 +1057,10 @@
           </div>
           <div class="download-action">
             <div class="download-links">
-              <a class="button button-primary" href="https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-3.apk" data-goatcounter-click="download-standard-apk" data-goatcounter-title="Standard Android APK download" data-goatcounter-no-session="1">
+              <a class="button button-primary" href="/download/standard">
                 Standard Android APK <span aria-hidden="true">↓</span>
               </a>
-              <a class="button button-secondary" href="https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-3-older-phones.apk" data-goatcounter-click="download-older-phones-apk" data-goatcounter-title="Older phones APK download" data-goatcounter-no-session="1">
+              <a class="button button-secondary" href="/download/older-phones">
                 APK for older phones <span aria-hidden="true">↓</span>
               </a>
             </div>
@@ -1102,7 +1102,6 @@
       <p>Made for friends, family, and a little friendly chaos. <span aria-hidden="true">🇲🇼</span> · <a href="https://github.com/seanlunar/charades" target="_blank" rel="noreferrer">Contribute on GitHub</a></p>
     </footer>
 
-    <script data-goatcounter="https://charades.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
     <script>
       const stage = document.querySelector(".stage");
       const phone = document.querySelector(".phone-wrap");
@@ -1110,35 +1109,24 @@
       const downloadCountStatus = document.querySelector("#download-count-status");
 
       async function loadDownloadCounts() {
-        const counters = [
-          ["download-standard-apk", document.querySelector("#standard-download-count"), document.querySelector("#standard-download-unit")],
-          ["download-older-phones-apk", document.querySelector("#older-download-count"), document.querySelector("#older-download-unit")],
-        ];
-
         try {
-          const counts = await Promise.all(counters.map(async ([event, element, unit]) => {
-            const response = await fetch(`https://charades.goatcounter.com/counter/${event}.json`);
-            if (response.status === 404) return [element, unit, "0"];
-            if (!response.ok) {
-              const error = new Error(`GoatCounter returned ${response.status}`);
-              error.status = response.status;
-              throw error;
-            }
-            const result = await response.json();
-            if (typeof result.count !== "string") throw new Error("GoatCounter returned an invalid count");
-            return [element, unit, result.count];
-          }));
+          const response = await fetch("/api/downloads", { cache: "no-store" });
+          if (!response.ok) throw new Error(`Download counter returned ${response.status}`);
+          const totals = await response.json();
+          const counters = [
+            [totals.standard, document.querySelector("#standard-download-count"), document.querySelector("#standard-download-unit")],
+            [totals.olderPhones, document.querySelector("#older-download-count"), document.querySelector("#older-download-unit")],
+          ];
 
-          counts.forEach(([element, unit, count]) => {
-            element.textContent = count;
-            unit.textContent = Number(count.replaceAll(",", "")) === 1 ? "download" : "downloads";
+          counters.forEach(([count, element, unit]) => {
+            if (!Number.isSafeInteger(count) || count < 0) throw new Error("Download counter returned an invalid total");
+            element.textContent = count.toLocaleString();
+            unit.textContent = count === 1 ? "download" : "downloads";
           });
-          downloadCountStatus.textContent = "Download totals may take up to 4 hours to refresh.";
+          downloadCountStatus.textContent = "Totals update whenever an APK download starts.";
         } catch (error) {
-          console.error("Unable to load APK download counts.", error);
-          downloadCountStatus.textContent = error.status === 403
-            ? "Enable “Allow using the visitor counter” in GoatCounter settings to show counts."
-            : "Download counts could not be loaded. Try again later.";
+          console.error("Unable to load download totals.", error);
+          downloadCountStatus.textContent = "Download totals could not be loaded. Try again later.";
         }
       }
 

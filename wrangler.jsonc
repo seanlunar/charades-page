@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "charades-page",
+  "main": "./src/worker.mjs",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/download/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "charades-downloads",
+      "database_id": "063fbfe3-4c1b-479c-98ba-be43b181b78b",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

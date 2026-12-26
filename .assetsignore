@@ -1,0 +1,10 @@
+README.md
+wrangler.jsonc
+package.json
+package-lock.json
+.assetsignore
+src/
+migrations/
+tests/
+node_modules/
+.DS_Store
