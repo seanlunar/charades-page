@@ -16,6 +16,7 @@ requests in D1, and exposes aggregate totals to the page.
 
 The download routes `/download/standard` and `/download/older-phones` increment
 separate aggregate totals before redirecting to the public APK files. No visitor
-or device information is stored.
+or device information is stored. The initial totals are seeded to 42 standard
+and 24 older-phone downloads.
 
 Run `npm test` to verify the Worker routes locally.
