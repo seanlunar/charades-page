@@ -622,6 +622,52 @@
         gap: 10px;
       }
 
+      .download-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 13px;
+      }
+
+      .download-stat {
+        padding: 11px 12px;
+        border: 1px solid rgba(248, 245, 237, 0.1);
+        border-radius: 13px;
+        background: rgba(16, 17, 27, 0.38);
+      }
+
+      .download-stat-label,
+      .download-stat-total,
+      .download-stat-unit {
+        display: block;
+      }
+
+      .download-stat-label {
+        color: var(--muted);
+        font-size: 9px;
+        font-weight: 700;
+      }
+
+      .download-stat-total {
+        margin-top: 4px;
+        color: var(--lime);
+        font-size: 20px;
+        font-weight: 850;
+        letter-spacing: -0.05em;
+      }
+
+      .download-stat-unit {
+        color: #9e9caa;
+        font-size: 9px;
+      }
+
+      .download-count-status {
+        margin: 9px 0 0 !important;
+        color: #9e9caa !important;
+        font-size: 10px !important;
+        line-height: 1.5;
+      }
+
       .contribute-link {
         display: inline-flex;
         margin-top: 17px;
@@ -1018,6 +1064,19 @@
                 APK for older phones <span aria-hidden="true">↓</span>
               </a>
             </div>
+            <div class="download-stats" aria-label="APK download click counts">
+              <div class="download-stat">
+                <span class="download-stat-label">Standard APK</span>
+                <strong class="download-stat-total" id="standard-download-count" aria-live="polite">—</strong>
+                <span class="download-stat-unit">clicks</span>
+              </div>
+              <div class="download-stat">
+                <span class="download-stat-label">Older phones APK</span>
+                <strong class="download-stat-total" id="older-download-count" aria-live="polite">—</strong>
+                <span class="download-stat-unit">clicks</span>
+              </div>
+            </div>
+            <p class="download-count-status" id="download-count-status" aria-live="polite">Loading download click counts…</p>
             <a class="contribute-link" href="https://github.com/seanlunar/charades" target="_blank" rel="noreferrer">
               Contribute on GitHub <span aria-hidden="true">&nbsp;↗</span>
             </a>
@@ -1048,6 +1107,41 @@
       const stage = document.querySelector(".stage");
       const phone = document.querySelector(".phone-wrap");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const downloadCountStatus = document.querySelector("#download-count-status");
+
+      async function loadDownloadCounts() {
+        const counters = [
+          ["download-standard-apk", document.querySelector("#standard-download-count")],
+          ["download-older-phones-apk", document.querySelector("#older-download-count")],
+        ];
+
+        try {
+          const counts = await Promise.all(counters.map(async ([event, element]) => {
+            const response = await fetch(`https://charades.goatcounter.com/counter/${event}.json`);
+            if (response.status === 404) return [element, "0"];
+            if (!response.ok) {
+              const error = new Error(`GoatCounter returned ${response.status}`);
+              error.status = response.status;
+              throw error;
+            }
+            const result = await response.json();
+            if (typeof result.count !== "string") throw new Error("GoatCounter returned an invalid count");
+            return [element, result.count];
+          }));
+
+          counts.forEach(([element, count]) => {
+            element.textContent = count;
+          });
+          downloadCountStatus.textContent = "Counts may take up to 4 hours to refresh.";
+        } catch (error) {
+          console.error("Unable to load APK download counts.", error);
+          downloadCountStatus.textContent = error.status === 403
+            ? "Enable “Allow using the visitor counter” in GoatCounter settings to show counts."
+            : "Download counts could not be loaded. Try again later.";
+        }
+      }
+
+      loadDownloadCounts();
 
       if (stage && phone && !reducedMotion.matches && window.matchMedia("(pointer: fine)").matches) {
         stage.addEventListener("pointermove", (event) => {
