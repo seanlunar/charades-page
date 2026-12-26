@@ -1,10 +1,10 @@
+.*
+.git/
+.wrangler/
 README.md
 wrangler.jsonc
-package.json
-package-lock.json
-.assetsignore
+package*.json
 src/
 migrations/
 tests/
 node_modules/
-.DS_Store

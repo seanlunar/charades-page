@@ -9,6 +9,13 @@ const DOWNLOADS = {
   },
 };
 
+const PRIVATE_PATHS = new Set([
+  "/README.md",
+  "/package.json",
+  "/package-lock.json",
+  "/wrangler.jsonc",
+]);
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -67,6 +74,17 @@ async function startDownload(request, env, download) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+
+    if (
+      pathname.startsWith("/.") ||
+      pathname.startsWith("/src/") ||
+      pathname.startsWith("/tests/") ||
+      pathname.startsWith("/migrations/") ||
+      pathname.startsWith("/node_modules/") ||
+      PRIVATE_PATHS.has(pathname)
+    ) {
+      return new Response(null, { status: 404 });
+    }
 
     if (pathname === "/api/downloads") {
       if (request.method !== "GET") {

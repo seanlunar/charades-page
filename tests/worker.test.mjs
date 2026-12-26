@@ -76,6 +76,15 @@ test("unknown paths are served from static assets", async () => {
   assert.equal(await response.text(), "/");
 });
 
+test("internal files are not exposed as static assets", async () => {
+  const env = createEnv();
+
+  for (const path of ["/.git/HEAD", "/.wrangler/state", "/wrangler.jsonc", "/src/worker.mjs"]) {
+    const response = await worker.fetch(new Request(`https://example.test${path}`), env);
+    assert.equal(response.status, 404, path);
+  }
+});
+
 test("non-GET download requests do not increment totals", async () => {
   const env = createEnv();
 
