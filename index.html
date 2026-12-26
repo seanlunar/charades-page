@@ -1064,19 +1064,19 @@
                 APK for older phones <span aria-hidden="true">↓</span>
               </a>
             </div>
-            <div class="download-stats" aria-label="APK download click counts">
+            <div class="download-stats" aria-label="APK download totals">
               <div class="download-stat">
                 <span class="download-stat-label">Standard APK</span>
                 <strong class="download-stat-total" id="standard-download-count" aria-live="polite">—</strong>
-                <span class="download-stat-unit">clicks</span>
+                <span class="download-stat-unit" id="standard-download-unit">downloads</span>
               </div>
               <div class="download-stat">
                 <span class="download-stat-label">Older phones APK</span>
                 <strong class="download-stat-total" id="older-download-count" aria-live="polite">—</strong>
-                <span class="download-stat-unit">clicks</span>
+                <span class="download-stat-unit" id="older-download-unit">downloads</span>
               </div>
             </div>
-            <p class="download-count-status" id="download-count-status" aria-live="polite">Loading download click counts…</p>
+            <p class="download-count-status" id="download-count-status" aria-live="polite">Loading download totals…</p>
             <a class="contribute-link" href="https://github.com/seanlunar/charades" target="_blank" rel="noreferrer">
               Contribute on GitHub <span aria-hidden="true">&nbsp;↗</span>
             </a>
@@ -1111,14 +1111,14 @@
 
       async function loadDownloadCounts() {
         const counters = [
-          ["download-standard-apk", document.querySelector("#standard-download-count")],
-          ["download-older-phones-apk", document.querySelector("#older-download-count")],
+          ["download-standard-apk", document.querySelector("#standard-download-count"), document.querySelector("#standard-download-unit")],
+          ["download-older-phones-apk", document.querySelector("#older-download-count"), document.querySelector("#older-download-unit")],
         ];
 
         try {
-          const counts = await Promise.all(counters.map(async ([event, element]) => {
+          const counts = await Promise.all(counters.map(async ([event, element, unit]) => {
             const response = await fetch(`https://charades.goatcounter.com/counter/${event}.json`);
-            if (response.status === 404) return [element, "0"];
+            if (response.status === 404) return [element, unit, "0"];
             if (!response.ok) {
               const error = new Error(`GoatCounter returned ${response.status}`);
               error.status = response.status;
@@ -1126,13 +1126,14 @@
             }
             const result = await response.json();
             if (typeof result.count !== "string") throw new Error("GoatCounter returned an invalid count");
-            return [element, result.count];
+            return [element, unit, result.count];
           }));
 
-          counts.forEach(([element, count]) => {
+          counts.forEach(([element, unit, count]) => {
             element.textContent = count;
+            unit.textContent = Number(count.replaceAll(",", "")) === 1 ? "download" : "downloads";
           });
-          downloadCountStatus.textContent = "Counts may take up to 4 hours to refresh.";
+          downloadCountStatus.textContent = "Download totals may take up to 4 hours to refresh.";
         } catch (error) {
           console.error("Unable to load APK download counts.", error);
           downloadCountStatus.textContent = error.status === 403
