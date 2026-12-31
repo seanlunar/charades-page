@@ -1,11 +1,11 @@
 const DOWNLOADS = {
   "/download/standard": {
     variant: "standard",
-    url: "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-3.apk",
+    url: "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-7.apk",
   },
   "/download/older-phones": {
     variant: "older_phones",
-    url: "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-3-older-phones.apk",
+    url: "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-7-older-phones.apk",
   },
 };
 

@@ -51,7 +51,7 @@ test("GET /download/standard increments its total and redirects to the APK", asy
   const response = await worker.fetch(new Request("https://example.test/download/standard"), env);
 
   assert.equal(response.status, 302);
-  assert.equal(response.headers.get("Location"), "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-3.apk");
+  assert.equal(response.headers.get("Location"), "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-7.apk");
   assert.equal(env.totals.standard, 1);
   assert.equal(env.totals.older_phones, 0);
 });
@@ -62,7 +62,7 @@ test("GET /download/older-phones increments only the older-phone total", async (
   const response = await worker.fetch(new Request("https://example.test/download/older-phones"), env);
 
   assert.equal(response.status, 302);
-  assert.equal(response.headers.get("Location"), "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-3-older-phones.apk");
+  assert.equal(response.headers.get("Location"), "https://raw.githubusercontent.com/seanlunar/charades-page/main/downloads/malawi-charades-7-older-phones.apk");
   assert.equal(env.totals.older_phones, 1);
   assert.equal(env.totals.standard, 0);
 });
